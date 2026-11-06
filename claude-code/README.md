@@ -2,6 +2,7 @@
 
 > AI coding agent that runs in your terminal, IDE, desktop app, or the web. It reads your codebase, edits files, runs commands, and iterates until the task is done.
 > Status: as of Nov 2026. Harness details come from public docs and observed behavior. Training and serving internals are **labeled assumptions** (see [Facts vs assumptions](#13-facts-vs-assumptions)).
+> **Interview script:** [ml-interview.md](ml-interview.md) is the 10-step version for Amazon ML/science application and Google ML system design rounds.
 
 | Offline: training & release | Online: agent runtime |
 |---|---|

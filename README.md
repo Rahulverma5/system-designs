@@ -6,7 +6,9 @@ Architecture write-ups for interview prep. Each design folder contains only:
 |---|---|
 | `offline.svg` | Training / offline pipeline diagram (AI systems) |
 | `online.svg` | Inference / serving / online diagram |
-| `README.md` | Detailed component-by-component explanation (what, why, benefit, trade-offs, interview angle) + references |
+| `deployment.svg` | Deployment view: cloud services, data flow, how inference is served (GCP / AWS) |
+| `ml-interview.md` | 10-step interview script (Amazon science application ↔ Google ML system design) |
+| `README.md` | Detailed component-by-component explanation (what, why, benefit, trade-offs, interview angle), cloud-service mapping + references |
 
 Non-AI systems have a single `architecture.svg` instead.
 
@@ -15,6 +17,15 @@ Non-AI systems have a single `architecture.svg` instead.
 | Design | Summary |
 |---|---|
 | [claude-code](claude-code/) | AI coding agent: client-side harness + agent loop around a stateless LLM |
+| [youtube-recsys](youtube-recsys/) | Video recommendations: Gemini-based generative retrieval (Semantic IDs) + MMoE ranking funnel on TPU |
+| [google-ads](google-ads/) | Search ads: calibrated pCTR (continuous training), Smart Bidding, Ad Rank auction, exactly-once click/billing pipeline |
+| [google-search-ai](google-search-ai/) | Web search + AI Overviews: sharded lexical + semantic index, cascade ranking, grounded LLM answers |
+| [google-maps-eta](google-maps-eta/) | Maps ETA & routing: map matching, supersegment graph-net ETA, in-memory routing, re-routing |
+| [gmail-spam](gmail-spam/) | Gmail spam & phishing: layered defense, recall at fixed FPR, adversarial feedback loop |
+| [amazon-search](amazon-search/) | Product search: hybrid lexical + semantic + XMC matching, GBDT L1 → multi-objective L2 with LLM-distilled relevance, on AWS |
+| [amazon-recs](amazon-recs/) | Product recommendations: item-to-item CF + complements + sequential sources, multi-task ranker, widget bandit, off-policy eval |
+| [amazon-fraud](amazon-fraud/) | Fraud & abuse: velocity + identity-graph GNN signals, calibrated expected-cost decisions, delayed / censored labels |
+| [amazon-forecasting](amazon-forecasting/) | Demand forecasting: global multi-horizon quantile models (MQ-Transformer, Chronos-2) → newsvendor / RL buying |
 
 ## Tooling
 

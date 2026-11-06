@@ -1,5 +1,6 @@
 # icon set is re-downloadable (see _tools/README.md)
 _tools/icons/
+_tools/cloud-icons/
 __pycache__/
 *.pyc
 # optional PNG exports

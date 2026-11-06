@@ -5,6 +5,7 @@ from pathlib import Path
 
 ICON_DIR = Path(__file__).resolve().parent / "icons"
 FONT_DIR = Path(__file__).resolve().parent / "fonts"
+CLOUD_DIR = Path(__file__).resolve().parent / "cloud-icons"  # official AWS / GCP architecture icons (gitignored)
 SANS = "'Plus Jakarta Sans', 'Liberation Sans', Arial, sans-serif"
 MONO = "'JetBrains Mono', 'DejaVu Sans Mono', monospace"
 BG = "#07090d"
@@ -20,6 +21,15 @@ def icon_body(name):
         svg = (ICON_DIR / f"{name}.svg").read_text()
         _icon_cache[name] = re.search(r"<svg[^>]*>(.*)</svg>", svg, re.S).group(1).strip()
     return _icon_cache[name]
+
+
+def cloud_icon(ref):
+    """'aws:amazon-simple-queue-service' / 'gcp:pubsub' → data URI of the official service icon."""
+    if ref not in _icon_cache:
+        provider, name = ref.split(":", 1)
+        svg = (CLOUD_DIR / provider / f"{name}.svg").read_bytes()
+        _icon_cache[ref] = "data:image/svg+xml;base64," + base64.b64encode(svg).decode()
+    return _icon_cache[ref]
 
 
 def font_faces():
@@ -54,6 +64,9 @@ class Neon:
         )
 
     def icon(self, name, x, y, size=20, color=TXT, px=1.7, glow=True):
+        if ":" in name:  # official cloud service icon, embedded as-is
+            self.parts.append(f'<image x="{x}" y="{y}" width="{size}" height="{size}" href="{cloud_icon(name)}"/>')
+            return
         sw = px * 24 / size
         f = ' filter="url(#gS)"' if glow else ""
         self.parts.append(
@@ -138,15 +151,22 @@ class Neon:
                 f'{esc(term)}</tspan><tspan fill="{DIM}"> {esc(rest)}</tspan></text>'
             )
 
-    def tile(self, x, y, w, h, icon, title, detail, color):
+    def tile(self, x, y, w, h, icon, title, detail, color, alt=None):
+        """`icon` may be a Lucide name or an official cloud icon ("aws:…" / "gcp:…").
+        `alt` = (cloud icon ref, label) adds an equivalent-service line at the bottom, e.g. ("aws:amazon-dynamodb", "DynamoDB")."""
         self.parts.append(
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="#ffffff" fill-opacity="0.035" '
             f'stroke="{color}" stroke-opacity="0.28"/>'
         )
-        self.icon(icon, x + 10, y + 10, 20, color)
-        self.text(x + 38, y + 26, title, 13, TXT, 600)
+        isz = 28 if ":" in icon else 20
+        self.icon(icon, x + 10, y + 8 if isz == 28 else y + 10, isz, color)
+        self.text(x + isz + 18, y + 27, title, 13, TXT, 600)
         for i, ln in enumerate(detail):
-            self.text(x + 10, y + 50 + i * 15, ln, 11, DIM)
+            self.text(x + 10, y + 52 + i * 15, ln, 11, DIM)
+        if alt:
+            ref, label = alt
+            self.icon(ref, x + 10, y + h - 24, 16)
+            self.text(x + 32, y + h - 12, f"≈ {label}", 10.5, DIM, 500)
 
     def conn(self, d, color, label=None, at=None, dashed=False, both=False, anchor="middle", end=True):
         m = self._mark(color)
@@ -161,6 +181,27 @@ class Neon:
                 f'<text x="{at[0]}" y="{at[1]}" font-family="{SANS}" font-size="12" font-weight="500" fill="#e5e7eb" '
                 f'text-anchor="{anchor}" stroke="{BG}" stroke-width="6" paint-order="stroke">{esc(label)}</text>'
             )
+
+    def pills(self, x, y, items, color, label=None):
+        """Row of small service pills (e.g. GCP products). Returns the x after the last pill."""
+        if label:
+            self.text(x, y + 15, label, 10.5, color, 700, font=MONO, ls=0.5)
+            x += len(label) * 7 + 10
+        for it in items:
+            w = len(it) * 6.4 + 18
+            self.parts.append(
+                f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="21" rx="10.5" fill="{color}" fill-opacity="0.12" '
+                f'stroke="{color}" stroke-opacity="0.55"/>'
+            )
+            self.text(x + w / 2, y + 14.5, it, 11, TXT, 500, anchor="middle")
+            x += w + 6
+        return x
+
+    def vtext(self, x, y, s, size=12, color=TXT, weight=500):
+        self.parts.append(
+            f'<text transform="translate({x},{y}) rotate(-90)" font-family="{SANS}" font-size="{size}" font-weight="{weight}" '
+            f'fill="{color}" text-anchor="middle" stroke="{BG}" stroke-width="6" paint-order="stroke">{esc(s)}</text>'
+        )
 
     def badge(self, x, y, n, color="#ffffff"):
         self.parts.append(
