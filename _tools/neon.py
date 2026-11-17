@@ -12,6 +12,7 @@ BG = "#07090d"
 CARD = "#0c0f15"
 TXT = "#f1f3f7"
 DIM = "#9aa3b2"
+CHIP_CH = 8.6  # chip label advance: JetBrains Mono 12.5px (0.6em) + 1px letter-spacing
 
 _icon_cache = {}
 
@@ -97,7 +98,7 @@ class Neon:
 
     # ---------- components
     def chip(self, x, y, label, icon=None, color=TXT):
-        w = (30 if icon else 14) + len(label) * 8.2 + 12
+        w = (30 if icon else 14) + len(label) * CHIP_CH + 12
         self.parts.append(
             f'<rect x="{x}" y="{y}" width="{w:.0f}" height="28" rx="6" fill="#ffffff" fill-opacity="0.05" '
             f'stroke="#ffffff" stroke-opacity="0.18"/>'
@@ -126,7 +127,7 @@ class Neon:
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="20" fill="none" stroke="{color}" '
             f'stroke-opacity="0.55" stroke-width="1.5" filter="url(#gS)"/>'
         )
-        cw = (30 if icon else 14) + len(label) * 8.2 + 12
+        cw = (30 if icon else 14) + len(label) * CHIP_CH + 12
         # mask the frame line behind the chip
         self.parts.append(f'<rect x="{x + 12}" y="{y - 16}" width="{cw + 8:.0f}" height="32" fill="{BG}"/>')
         self.chip(x + 16, y - 14, label, icon, color)

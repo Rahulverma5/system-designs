@@ -111,7 +111,7 @@
 | 6. Personalize | This user's reports, contacts, newsletter preferences | Spam is partly subjective |
 | 7. Decision | Reject / spam folder / inbox + warning / tab / inbox, with per-class thresholds | Different costs per mistake type |
 | 8. Deliver | Store, label, banner, **click-time link re-check**, notify | Phishing pages can turn bad after delivery |
-| 9. Feedback | Reports and rescues → reputation in minutes + labels; Postmaster Tools for senders | Closes the adversarial loop |
+| 9. Feedback | Reports and rescues → Pub/Sub → Dataflow → Bigtable reputation in minutes + labels to BigQuery (badge ⑩ in `online.svg`); Postmaster Tools for senders | Closes the adversarial loop |
 
 **Fallbacks:**
 - Content model down → rules + reputation.

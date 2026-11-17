@@ -80,8 +80,13 @@ def offline():
 def online():
     return online_page({
         "title": "Gmail — online: one incoming email → inbox, spam or blocked",
-        "sub": ["Connection checks → authentication → layered classifiers", "→ decision, in well under a second for most mail (illustrative)."],
-        "funnel": [("SMTP connections", "~10⁹s / day"), ("accepted", "after IP / rate checks"), ("authenticated", "SPF · DKIM · DMARC"),
+        "sub": ["Connection checks → authentication → layered classifiers → decision,", "well under a second for most mail · numbers illustrative."],
+        "legend": [(1, "SMTP accept → authenticate"), (2, "authenticated → analyzers"), (3, "signals → policy & rules"),
+                   (4, "features → ensemble scoring"), (5, "scores → personalize"), (6, "adjusted → per-class decision"),
+                   (7, "verdict → deliver"), (8, "delivered → feedback"), (9, "users report spam / rescue"),
+                   (10, "reports → reputation (min)")],
+        "feedback_bus": "reports → Pub/Sub → Dataflow → Bigtable reputation (minutes) · labels → BigQuery",
+        "funnel": [("SMTP connections", "billions / day"), ("accepted", "after IP / rate checks"), ("authenticated", "SPF · DKIM · DMARC"),
                    ("scored", "spam · phish · malware"), ("decided", "inbox / spam / warn"), ("feedback", "reports → labels")],
         "frame": ("MAIL PROTECTION SERVING · GKE (BORG) · MULTI-REGION", "gcp:gke"),
         "surfaces": [("mail", "Gmail", ["consumer inbox,", "web + apps"]),
@@ -93,6 +98,8 @@ def online():
         "surfaces_foot": "web · Android · iOS · SMTP",
         "edge": [("MX", "Cloud DNS records"), ("LB", "TCP load balancer :25"), ("TLS", "encrypted transport"),
                  ("rate", "per-IP limits"), ("DDoS", "network protection"), ("web", "HTTPS LB for users"), ("route", "nearest region")],
+        "edge_pills": [["Cloud DNS", "Cloud LB"], ["Cloud Armor"]],
+        "edge_alt": ("aws:elastic-load-balancing", "Route 53 · NLB · Shield"),
         "row_a": (
             {"label": "SMTP & AUTHENTICATION", "icon": "fingerprint", "c1": CYAN, "c2": BLUE,
              "bullets": [("IP rep", "reject known-bad IPs"), ("rate", "throttle bursts"), ("PTR", "reverse DNS check"),
@@ -115,21 +122,24 @@ def online():
         ),
         "row_b": [
             {"label": "ENSEMBLE SCORING", "icon": "brain-circuit", "c1": PINK, "c2": PURPLE,
+             "formula": ["z = Σₖ wₖ · logit(pₖ)  per class", "p = σ(a·z + b)   Platt-calibrated"],
              "bullets": [("spam", "P(spam)"), ("phish", "P(phishing)"), ("malware", "P(malware)"),
                          ("promo", "category: promotions?"), ("combine", "layers → calibrated scores"), ("serving", "batched on TPU / CPU")],
-             "pills": ["TPU / CPU serving", "Bigtable"], "foot": "≈ 30 ms"},
+             "pills": ["Cloud TPU", "GKE (CPU)", "Bigtable"], "foot": "≈ 30 ms"},
             {"label": "PERSONALIZE", "icon": "user-round", "c1": VIOLET, "c2": PURPLE,
              "bullets": [("history", "this user's reports"), ("contacts", "known correspondents"), ("prefs", "newsletters wanted?"),
                          ("org", "Workspace org signals")],
-             "foot": "≈ 5 ms"},
+             "formula": ["τᵤ = τ + Δ(user)", "Δ small, bounded:", "never overrides phish"],
+             "pills": ["Bigtable", "Spanner"], "foot": "≈ 5 ms"},
             {"label": "DECISION", "icon": "scale", "c1": AMBER, "c2": "#f97316",
+             "formula": ["phish ≥ τ_p → warn", "spam  ≥ τᵤ  → folder", "τ: recall @ FPR cap"],
              "bullets": [("reject", "at SMTP (worst)"), ("spam", "spam folder"), ("warn", "inbox + banner"),
                          ("tab", "Promotions / Updates"), ("inbox", "clean")],
-             "foot": "per-class thresholds"},
+             "pills": ["GKE", "Memorystore"], "foot": "per-class thresholds"},
             {"label": "DELIVER", "icon": "inbox", "c1": GREEN, "c2": EMER,
              "bullets": [("store", "mailbox + labels"), ("banner", "phishing warning"), ("links", "click-time re-check"),
                          ("notify", "push to apps"), ("log", "decision + scores")],
-             "foot": "≈ 10 ms"},
+             "pills": ["Spanner", "GCS", "FCM"], "foot": "≈ 10 ms"},
         ],
         "row_c": [
             {"label": "USER FEEDBACK", "icon": "flag", "c1": TEAL, "c2": "#0ea5e9",
@@ -141,25 +151,25 @@ def online():
                          ("limit", "keep spam rate < 0.3%"), ("unsub", "honour within 2 days"), ("effect", "better senders → less spam")],
              "pills": ["BigQuery", "Pub/Sub"]},
             {"label": "LATENCY & FALLBACKS", "title": "≈ 200 ms p99 per message (sandbox excluded)",
-             "segs": [(50, "SMTP+auth", CYAN), (60, "analyze", ORANGE), (5, "", RED), (30, "score", PINK), (10, "", AMBER), (45, "store", SLATE)],
+             "segs": [(50, "auth", CYAN), (60, "analyze", ORANGE), (5, "", RED), (30, "score", PINK), (10, "", AMBER), (45, "store", SLATE)],
              "fallbacks": [("model down", "→ rules + reputation"), ("sandbox slow", "→ hold file"), ("store slow", "→ queue + retry"),
                            ("unknown file", "→ warn, not block")]},
         ],
         "right": [
             ("REPUTATION", "gcp:bigtable", CYAN, [("Bigtable", "IP / domain / sender scores"), ("counters", "volume, complaints"),
-                                                  ("updates", "within minutes"), ("TTL", "decays over time")]),
+                                                  ("updates", "within minutes"), ("TTL", "decays over time")], ("aws:amazon-dynamodb", "DynamoDB")),
             ("URL & FILE INTEL", "shield-alert", ORANGE, [("Safe Browsing", "phishing / malware lists"), ("hashes", "known-bad files"),
-                                                          ("sandbox", "detonate unknown files")]),
+                                                          ("sandbox", "detonate unknown files")], ("aws:amazon-guardduty", "GuardDuty")),
             ("MODEL SERVERS", "gcp:cloud-tpu", PINK, [("TPU", "content + phishing models"), ("CPU", "reputation, rules"),
-                                                      ("batching", "many messages per call"), ("rollout", "canary by version")]),
+                                                      ("batching", "many messages per call"), ("rollout", "canary by version")], ("aws:amazon-sagemaker-ai", "SageMaker · Inf2")),
             ("CAMPAIGN STORE", "gcp:memorystore", VIOLET, [("fingerprints", "recent campaigns"), ("verdicts", "known bad clusters"),
-                                                           ("TTL", "hours to days")]),
+                                                           ("TTL", "hours to days")], ("aws:amazon-elasticache", "ElastiCache")),
             ("MAILBOX STORE", "gcp:cloud-spanner", AMBER, [("Spanner", "mailbox metadata, labels"), ("GCS", "bodies, attachments"),
-                                                           ("encryption", "at rest + in transit")]),
+                                                           ("encryption", "at rest + in transit")], ("aws:amazon-aurora", "Aurora + S3")),
             ("EXPERIMENTS", "split", GREEN, [("A/B", "per-user hashing"), ("guardrails", "false-positive rate"),
-                                            ("monitoring", "Cloud Monitoring")]),
+                                            ("monitoring", "Cloud Monitoring")], ("aws:amazon-cloudwatch", "AppConfig flags")),
         ],
-        "arrows": {3: "signals", 4: "features", 5: "scores", 6: "adjusted", 7: "verdict", 8: "delivered"},
+        "arrows": {3: "signals", 4: "features", 5: "scores", 6: "adjusted", 7: "verdict", 8: "delivered", 9: "reports"},
     })
 
 
@@ -237,4 +247,4 @@ def deployment():
 
 if __name__ == "__main__":
     png = "/tmp/claude-1000/-home-rahul-projects/21dee9c8-0346-45b2-bb8a-d856b36b7bd4/scratchpad" if "--png" in sys.argv else None
-    write(OUT, [("offline", offline(), 1440), ("online", online(), 1470), ("deployment", deployment(), 1520)], png)
+    write(OUT, [("offline", offline(), 1440), ("online", online(), 1500), ("deployment", deployment(), 1520)], png)
