@@ -15,6 +15,8 @@ Interview-prep system designs (applied scientist / MLE: Amazon AS1, Google AI/ML
 
 Use SVG, not PNG. Export a PNG only on request (`--png`).
 
+Optional extra: `online-clean.svg`, a light single-page **clean hub** view built with `_tools/clean/` (not neon; the neon diagram rules below don't apply to it). Exists for gmail-spam and all Amazon designs.
+
 ## README.md content
 - For **every component**: what it does → how it works → why this design → benefit → trade-offs → interview angle.
 - Sections:
@@ -74,6 +76,7 @@ Use SVG, not PNG. Export a PNG only on request (`--png`).
   - `tile(..., alt=("aws:amazon-dynamodb", "DynamoDB"))` adds the equivalent-service line.
 - `layouts/<design>.py`: one layout script per design. `layouts/youtube_recsys.py` is the most complete template. Shared geometry for spec-driven layouts lives in `layouts/_template.py` (used by `amazon_recs.py`, `amazon_fraud.py`, `amazon_forecasting.py`): the design script supplies only content.
 - `render_png.py`: optional PNG export.
+- `clean/`: clean hub kit (`kit.py`) + one content spec per design; writes `<design>/online-clean.svg`.
 - `icons/` (Lucide) and `cloud-icons/` (official AWS + GCP icons) are gitignored. See `_tools/README.md` to re-download.
 - Find icon names: `ls _tools/cloud-icons/aws | grep <service>` and `ls _tools/cloud-icons/gcp | grep <service>`.
 

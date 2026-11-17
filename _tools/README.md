@@ -4,6 +4,7 @@
   - Fonts in `fonts/` and all icons are embedded into every SVG, so it renders the same on GitHub.
   - Icons can be Lucide names (`"database"`) or official cloud icons (`"aws:amazon-simple-queue-service"`, `"gcp:pubsub"`).
 - `layouts/<design>.py`: one layout per design; writes `<design>/offline.svg`, `online.svg` and `deployment.svg`. Shared geometry for spec-driven layouts lives in `layouts/_template.py` (used by `amazon_recs.py`, `amazon_fraud.py`, `amazon_forecasting.py`): the design script supplies only content.
+- `clean/`: the light **clean hub** style (`<design>/online-clean.svg`). `clean/kit.py` holds the fixed page geometry (hub card, neighbours, shared state, feedback band, numbered path ① → ⑪); each `clean/<design>.py` supplies a content spec plus small chart callbacks. No icons or fonts are embedded, so it needs no setup: `cd _tools/clean && python3 amazon_fraud.py`.
 - `render_png.py`: optional PNG export via headless Chrome (`python3 _tools/layouts/<design>.py --png`).
 
 ## Setup (icon sets are gitignored)

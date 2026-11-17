@@ -8,6 +8,10 @@
 |---|---|---|
 | ![offline](offline.svg) | ![online](online.svg) | ![deployment](deployment.svg) |
 
+**Clean single-page view** (the whole online path, the decision math and the feedback loops on one light page):
+
+![online-clean](online-clean.svg)
+
 ---
 
 ## Contents
